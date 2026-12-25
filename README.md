@@ -1,24 +1,127 @@
 # ReadMe.ai
 
-Mobile-first MVP based on [the project brief](ReadMe_AI_APP_IDEA.md). Built with React, Vite and Capacitor.
+**Read, listen and remember what you learn.** ReadMe.ai is a mobile-first reading companion that turns PDFs, photos of book pages and pasted text into narrated lessons, quizzes and flashcards.
 
-## Start the app
+## The problem and the solution
 
-Use Node 24 and run `npm ci` on a new checkout. Copy .env.example to .env if needed. Set SARVAM_API_KEY on the server. Keep SARVAM_VOICE_TA and SARVAM_VOICE_EN set to aditi_en_stories for the selected voice. Restart `npm run dev` after changing settings. Open http://localhost:5173. Profile indicates whether the key is configured. A successful request verifies model access.
+A reader studying an English textbook may need to switch between a PDF viewer, a translator and a notes app just to understand one paragraph. Even after they understand it, they may struggle to recall it a week later.
 
-Use Read now → Translate → Listen to hear Tamil audio from a sample. Choose your learning language under Profile. Speak records up to 29 seconds. Review the Sarvam transcript before submitting it.
+ReadMe.ai keeps the original page in view while the reader listens, follows translated captions and asks questions. For example, a Tamil-speaking student can open an English PDF, zoom in on a diagram and tap **Translate**. Conversational Tanglish captions appear over the page in Latin letters. **Listen** plays Tamil narration without losing the diagram or the reader’s place.
 
-## Data and API usage
+After reading, the student can explain the idea in their own words, get feedback and review it later with spaced flashcards.
 
-- In Scan, select one unlocked PDF and choose Save and read. The app sets no PDF size or page-count cap. Available device storage and PDF.js/browser capabilities apply. Photos retain their separate 10-image and 20 MB batch limits.
-- The original PDF is stored as a Blob in this device’s IndexedDB. PDF.js reads byte ranges to render just the page you open. Sarvam receives that page image for OCR and extracted text for practice. Use Go to jump directly to a page. Coach can reference processed pages only.
-- Listen generates and saves audio segments as you play them. Cache keys include the book ID, stable page ID, reading mode, language, voice, model and segment text. Replaying saved audio, including at a different speed, avoids new synthesis charges. Changing the language, voice or text may require new audio. Translations, summaries and explanations are also cached.
-- Sarvam handles translation, explanations, summaries, coach replies, grading, transcription and synthesis. No on-device speech or OCR fallback is used. Requests require Internet access and can incur charges. Missing credentials or API errors stop the affected action. Existing books and scheduled cards remain available.
-- The library, approved text, OCR originals, conversations and progress are stored in IndexedDB. Existing localStorage libraries migrate automatically. Delete book removes its PDF, processed content and audio. Data is specific to this browser and origin. The three starter books contain original sample material. Clearing site data erases the library.
-- The key stays in Vite's server middleware for local development and preview. Never prefix a secret with VITE_. Keep this unauthenticated server on localhost. For standalone devices set VITE_API_ORIGIN at build time to the HTTPS origin of a separately hosted authenticated backend implementing POST /api/coach with appropriate origin handling. Do not publish the development proxy.
+## Who it’s for
 
-## Checks and native builds
+| Reader | How ReadMe.ai helps |
+| --- | --- |
+| Students and exam candidates | Turn textbook pages into practice questions and revisit difficult concepts. |
+| Multilingual readers | Follow a translation while keeping the original text, diagrams and layout visible. |
+| Busy professionals and lifelong learners | Listen to a page, get a summary and resume from the last page opened. |
+| Readers who prefer audio | Follow highlighted captions, adjust listening speed and answer questions by voice. |
 
-- `npm test` runs offline checks. With the dev server running, use `node pdf-smoke.js` for a mocked large-file and deletion check, or `LIVE_SARVAM=1 node pdf-smoke.js` for billable live requests. With the development server running, `node check-sarvam.js` and `npm run smoke` make live, billable requests using synthetic inputs. The latter uses macOS Chrome in a temporary profile.
-- `npm run build` produces dist. Run `npx cap sync` to update native assets. Open ios/App/App.xcworkspace with Xcode or android with Android Studio and SDK 35.
-- For the iOS Simulator, keep the dev server running on port 5173, run `npm run ios:local`, then build and run from Xcode. Use `npx cap copy ios` to restore bundled assets before distribution.
+## How it works
+
+1. **Add a book.** Open **Scan**, select a PDF, take a photo or paste text. Review scanned text and choose **Save and read**.
+2. **Read at your own pace.** Zoom, switch between the page image and extracted text, use the arrows or enter a page number. PDF pages are processed only when opened.
+3. **Choose a language.** In **Profile**, select Tamil, English, Hindi, Malayalam, Kannada, Telugu or Bengali. Tamil translation uses Tanglish captions. **Explain** and **Summary** offer shorter ways to understand the passage.
+4. **Ask and practice.** Ask **Coach** about processed pages, take a **Quiz** or try **Teach AI back**. Voice answers can be up to 29 seconds long. Edit the transcript before submitting it.
+5. **Review.** Rate flashcards to schedule the next review. Home shows reading goals, streaks and an estimated recall score once you’ve practiced at least three different pages.
+
+## Run locally
+
+Use Node.js 24 and npm. Run all commands from the project root, where `package.json` lives.
+
+### 1. Install dependencies
+
+```sh
+npm ci
+```
+
+### 2. Configure Sarvam
+
+If you already have a `.env` file, keep it. Otherwise, copy the example.
+
+```sh
+cp -n .env.example .env
+```
+
+Set your API key in `.env`. Both Tamil and English use the Aditi voice by default.
+
+```dotenv
+SARVAM_API_KEY=your_sarvam_api_key
+SARVAM_VOICE_TA=aditi_en_stories
+SARVAM_VOICE_EN=aditi_en_stories
+```
+
+Keep the key on the server. Never give it a `VITE_` prefix or commit it. The sample books can be opened without a key. New AI requests require internet access and a valid key, and may incur Sarvam charges.
+
+### 3. Start the app
+
+```sh
+npm run dev
+```
+
+Open [http://localhost:5173](http://localhost:5173) or the address printed by Vite. Restart the server after changing `.env`.
+
+**Try it in a minute.** Select Tamil in **Profile**, open *The Art of Focus* from the library, then tap **Translate** and **Listen**. Profile shows whether the server has a key configured. Generating new captions and audio checks live model access.
+
+## Technology stack
+
+| Layer | Technology and purpose |
+| --- | --- |
+| Interface | React 19, JavaScript, CSS, Lucide icons and DM Sans |
+| Web tooling | Vite 7 and Node.js. Local server middleware handles `POST /api/coach` and keeps the Sarvam key out of the client. |
+| Mobile | Capacitor 7 packages the web app for iOS and Android. |
+| Documents | PDF.js renders individual pages. Sarvam Document AI extracts text from page images and photos. |
+| Language and learning | Sarvam Translate (`sarvam-translate:v1`) and `sarvam-105b` power translations, Tanglish captions, explanations, chat, card generation and feedback. |
+| Voice and playback | Saaras (`saaras:v4`) transcribes speech. Bulbul (`bulbul:v4-flash`) generates narration. Browser audio APIs and Canvas drive playback and the waveform. Word highlighting uses estimated timing. |
+| Storage | IndexedDB stores the library, source files, processed pages, audio, conversations and progress on the device. |
+| Tests | Node.js test runner and Puppeteer with Chrome |
+
+## Storage, privacy and API usage
+
+- **PDFs** have no app-defined size or page-count limit. Import one unlocked PDF at a time. Available storage, browser memory and PDF.js capabilities still apply. Photo batches are limited to 10 images and 20 MB in total.
+- **Page processing** sends the rendered page image to Sarvam for OCR. Relevant text and recordings are sent for the requested AI tasks. Only import material you have permission to process. Coach can reference processed pages only.
+- **Repeat listening** uses saved audio segments keyed by book, page ID, reading mode, language, voice, model and text. Replaying a saved segment at a different speed requires no new synthesis. Changing the voice or content can generate new audio. Translations, summaries and explanations are also cached.
+- **Device storage** is specific to the browser and site address. Existing localStorage libraries migrate automatically. Deleting a book removes its saved files and generated content. Clearing site data erases the library. This MVP has no account-based cloud sync.
+
+## Build and run on mobile
+
+Build the web assets and copy them to the native projects after changing the app.
+
+```sh
+npm run build
+npx cap sync
+```
+
+### iOS Simulator
+
+On macOS, install Xcode and CocoaPods. Keep the development server running on port 5173. In a second terminal, run the following after syncing.
+
+```sh
+npm run ios:local
+npx cap open ios
+```
+
+Select a simulator in Xcode and press **Run**. The local script points the simulator at the development server. Run `npx cap copy ios` to restore bundled assets before distributing the app.
+
+### Android and standalone devices
+
+Install Android Studio and Android SDK 35. After syncing, run `npx cap open android`, select an emulator or connected device and press **Run**.
+
+Bundled mobile apps do not include the Vite server. For live AI on standalone devices, set `VITE_API_ORIGIN` to the HTTPS origin of a separately hosted backend before building and syncing. That backend must implement `POST /api/coach`, handle the app’s origin and authenticate requests. The development middleware is unauthenticated. Keep it on localhost.
+
+## Verify the app
+
+Run `npm test` for offline checks and `npm run build` to verify the web build. To preview the build locally, run `npx vite preview`.
+
+The following integration checks expect the development server at `http://localhost:5173`. Browser checks use a temporary Chrome profile and the macOS Chrome installation path.
+
+| Command | Checks | Sarvam usage |
+| --- | --- | --- |
+| `node pdf-smoke.js` | Large PDF import, page navigation, zoom, captions, cached replay and deletion | Mocked, no charges |
+| `LIVE_SARVAM=1 node pdf-smoke.js` | Same PDF workflow with live processing | Billable |
+| `node check-sarvam.js` | Speech generation, transcription and chat | Billable |
+| `npm run smoke` | Responsive layouts, reading, flashcards, import and persistence | Billable |
+
+See the [original project brief](ReadMe_AI_APP_IDEA.md) for the product vision and proposed future architecture.
