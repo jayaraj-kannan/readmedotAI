@@ -1,0 +1,32 @@
+{
+  "name": "readmedotai",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test test.js",
+    "dev": "vite",
+    "build": "vite build",
+    "ios:local": "cap copy ios && node simulator.js",
+    "smoke": "node smoke.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/cli": "^7.6.11",
+    "@capacitor/core": "^7.6.11",
+    "@capacitor/ios": "^7.6.11",
+    "@fontsource-variable/dm-sans": "^6.0.0",
+    "lucide-react": "^0.575.0",
+    "pdfjs-dist": "^5.4.296",
+    "prettier": "^3.8.3",
+    "puppeteer-core": "^25.19.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sarvamai": "^1.1.25",
+    "vite": "^7.3.3"
+  }
+}
